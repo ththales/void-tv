@@ -1,0 +1,23 @@
+{
+  "name": "voidtv",
+  "private": true,
+  "version": "1.0.0",
+  "description": "VoidTV — React + API REST própria (Express) + PostgreSQL",
+  "scripts": {
+    "setup": "npm --prefix src install && npm --prefix frontend install",
+    "db:create": "node database/db-cli.mjs create",
+    "db:init": "node database/db-cli.mjs schema",
+    "db:seed": "node database/db-cli.mjs seed",
+    "db:setup": "node database/db-cli.mjs setup",
+    "db:reset": "node database/db-cli.mjs reset",
+    "dev:api": "npm --prefix src run dev",
+    "dev:web": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix src start",
+    "test": "npm --prefix frontend test",
+    "smoke": "node scripts/smoke-api.mjs"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}

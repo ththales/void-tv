@@ -1,0 +1,27 @@
+<%# Card de filme das páginas EJS. Espera a variável "filme" (linha da tabela filmes). %>
+<div class="col">
+    <div class="card shadow-sm">
+        <% if (filme.imagem_url) { %>
+            <img src="<%= filme.imagem_url %>" class="card-img-top" alt="Imagem de <%= filme.titulo %>">
+        <% } else { %>
+            <div class="card-img-top sem-imagem" role="img" aria-label="Sem imagem"><%= filme.titulo.trim().charAt(0).toUpperCase() %></div>
+        <% } %>
+
+        <div class="card-body">
+            <p class="card-title"><%= filme.titulo %></p>
+
+            <p class="card-text">
+                <%= filme.sinopse ? (filme.sinopse.length > 100 ? filme.sinopse.substring(0, 100) + "..." : filme.sinopse)
+                    : "Sinopse indisponível." %>
+            </p>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="btn-group">
+                    <a href="/watch/<%= filme.id %>" class="btn-outline-secondary">Assistir</a>
+                </div>
+
+                <small class="text-body-secondary"><%= filme.ano %> · <%= filme.duracao %> min</small>
+            </div>
+        </div>
+    </div>
+</div>

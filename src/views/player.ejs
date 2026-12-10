@@ -4,44 +4,42 @@
     <section class="container py-4">
         <div class="mb-3"> <a href="/home" class="text-decoration-none"> ← Voltar</a> </div>
         <div class="ratio ratio-16x9"> <video id="plyr-video-player" class="w-100" playsinline controls
-                poster="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-HD.jpg">
+                <% if (filme.imagem_url) { %>poster="<%= filme.imagem_url %>"<% } %>>
+                <%# Vídeo de demonstração: o projeto não hospeda os filmes do catálogo. %>
                 <source src="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-576p.mp4" type="video/mp4">
-                Your browser does not support HTML5 video.
+                Seu navegador não suporta vídeo HTML5.
             </video> </div>
     </section>
     <section class="container pb-5">
         <div class="row g-4">
             <div class="col-lg-8">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge text-bg-secondary"> <%= movieInfo.runtime %> min</span>
-                    <% movieInfo.genres.forEach(genre => { %>
-                        <span class="badge text-bg-secondary"><%= genre.name %></span>
-                    <% }); %>
+                    <span class="badge text-bg-secondary"> <%= filme.duracao %> min</span>
+                    <span class="badge text-bg-secondary"><%= filme.genero %></span>
+                    <% if (filme.classificacao) { %>
+                        <span class="badge text-bg-secondary"><%= filme.classificacao === "L" ? "Livre" : filme.classificacao + " anos" %></span>
+                    <% } %>
                 </div>
-                <h1 class="display-5 fw-bold mb-3"> <%= movieInfo.title %> </h1>
-                <p class="lead text-body-secondary"> <%= movieInfo.overview %> </p>
-                <div class="d-flex flex-wrap gap-2 mt-4"> <button type="button" class="btn btn-primary"> Assistir Agora
-                    </button> <button type="button" class="btn btn-outline-light"> + Lista de Desejos </button>
-                    <button type="button" class="btn btn-outline-secondary"> ↗ Compartilhar </button>
+                <h1 class="display-5 fw-bold mb-3"> <%= filme.titulo %> </h1>
+                <p class="lead text-body-secondary"> <%= filme.sinopse || "Sinopse indisponível." %> </p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a href="/app/filmes/<%= filme.id %>" class="btn btn-outline-light">Ver no catálogo (CRUD)</a>
                 </div>
             </div>
             <aside class="col-lg-4">
                 <div class="border rounded p-4">
                     <h2 class="h5 mb-3"> Detalhes </h2>
                     <dl class="row mb-0">
-                        <dt class="col-5 text-body-secondary"> Lançamento </dt>
-                        <dd class="col-7"> <%= movieInfo.release_date %> </dd>
-                        <dt class="col-5 text-body-secondary"> Avaliação </dt>
-                        <dd class="col-7"> ★ <%= Math.floor(movieInfo.vote_average) %> / 10 </dd>
-                        <dt class="col-5 text-body-secondary"> Idioma </dt>
-                        <dd class="col-7"> Português (BR) </dd>
+                        <dt class="col-5 text-body-secondary"> Ano </dt>
+                        <dd class="col-7"> <%= filme.ano %> </dd>
+                        <dt class="col-5 text-body-secondary"> Diretor </dt>
+                        <dd class="col-7"> <%= filme.diretor || "—" %> </dd>
+                        <dt class="col-5 text-body-secondary"> Gênero </dt>
+                        <dd class="col-7"> <%= filme.genero %> </dd>
                     </dl>
                 </div>
             </aside>
         </div>
     </section>
 </main>
-<script src="./scripts/player.js"></script>
-</body>
-
 <%- include("partials/footer.ejs") %>

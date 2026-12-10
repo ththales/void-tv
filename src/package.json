@@ -1,18 +1,22 @@
 {
-  "name": "src",
+  "name": "voidtv-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "API REST do VoidTV (Express + PostgreSQL) e páginas EJS",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "echo \"Sem testes no backend. Use: npm run smoke (na raiz)\""
   },
   "keywords": [],
   "type": "module",
   "dependencies": {
-    "axios": "^1.21.0",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
-    "fs": "^0.0.1-security",
+    "jsonwebtoken": "^9.0.3",
     "pg": "^8.13.0"
+  },
+  "engines": {
+    "node": ">=20.12"
   }
 }

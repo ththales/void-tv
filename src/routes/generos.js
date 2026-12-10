@@ -1,5 +1,6 @@
 import express from "express";
 import * as generosRepository from "../repositories/generosRepository.js";
+import { exigirAuth } from "../auth.js";
 
 const router = express.Router();
 
@@ -9,8 +10,8 @@ router.get("/", async (req, res) => {
     res.status(200).json(generos);
 });
 
-// POST /api/generos - cria
-router.post("/", async (req, res) => {
+// POST /api/generos - cria (exige login)
+router.post("/", exigirAuth, async (req, res) => {
     const nome = req.body?.nome;
 
     if (typeof nome !== "string" || nome.trim() === "" || nome.trim().length > 50) {

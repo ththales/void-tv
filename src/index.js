@@ -1,28 +1,22 @@
 // Imports
+import "./env.js";
 import express from "express";
-import axios from "axios";
+import path from "node:path";
 import filmesRouter from "./routes/filmes.js";
 import generosRouter from "./routes/generos.js";
+import authRouter from "./routes/auth.js";
+import paginasRouter from "./routes/paginas.js";
+import * as generosRepository from "./repositories/generosRepository.js";
 
 // Constantes
-const port = 3000;
+const port = Number(process.env.PORT) || 3000;
 const app = express();
-const API_URL = "https://api.themoviedb.org/3";
-const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI3ODY5YzExYmFiYTlmNzlmMjk5MGZlNTZlNjYwOTJmNCIsIm5iZiI6MTc5NDE0ODk0OS42MDksInN1YiI6IjZhZjA4YTU1NzM0NTU3MTk2NjQ5YWFlNyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.L3pxT0szgLyPXNiDN0I1Y9kFiFirlSG_uzBMF1FsQss";
-const url = 'https://api.themoviedb.org/3/authentication';
-const options = {
-  method: 'GET',
-  headers: {
-    accept: 'application/json',
-    Authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI3ODY5YzExYmFiYTlmNzlmMjk5MGZlNTZlNjYwOTJmNCIsIm5iZiI6MTc5NDE0ODk0OS42MDksInN1YiI6IjZhZjA4YTU1NzM0NTU3MTk2NjQ5YWFlNyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.L3pxT0szgLyPXNiDN0I1Y9kFiFirlSG_uzBMF1FsQss'
-  }
-};
-
-
-// Variáveis
+const __dirname = import.meta.dirname;
+const FRONTEND_DIST = path.join(__dirname, "..", "frontend", "dist");
 
 // Middlewares
-app.use(express.static("public"));
+app.set("views", path.join(__dirname, "views"));
+app.use(express.static(path.join(__dirname, "public")));
 app.use(express.json());
 
 app.use((req, res, next) => {
@@ -30,117 +24,26 @@ app.use((req, res, next) => {
     next();
 });
 
-// Rotas
-app.get("/", (req, res) => {
-    try {
-        res.render(
-            "index.ejs"
-        );
-    } catch(error) {
-        res.render(
-            "error.ejs",
-            { error: error.message }
-        );
-    }
+// CORS opcional: só é necessário se o React for servido de outra origem
+// e usar VITE_API_URL absoluta. Ex.: CORS_ORIGIN=http://localhost:5173
+if (process.env.CORS_ORIGIN) {
+    app.use("/api", (req, res, next) => {
+        res.set({
+            "Access-Control-Allow-Origin": process.env.CORS_ORIGIN,
+            "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type, Authorization"
+        });
+        if (req.method === "OPTIONS") return res.status(204).end();
+        next();
+    });
+}
+
+// API REST (React → API → repositories → PostgreSQL)
+app.get("/api/health", async (req, res) => {
+    await generosRepository.testarConexao();
+    res.status(200).json({ status: "ok", banco: "conectado" });
 });
-
-app.get("/home", async(req, res) => {
-    try {
-        const response = await axios.get(
-            `${API_URL}/movie/upcoming`,
-            options
-        );
-
-        const movies = response.data.results;
-
-        console.log(movies);
-
-        res.locals.movies = movies;
-
-        res.render(
-            "home.ejs"
-        );
-    } catch(error) {
-        res.render(
-            "error.ejs",
-            { error: error.message }
-        );
-    }
-});
-
-app.get("/genres", (req, res) => {
-    try {
-        res.render(
-            "genres.ejs"
-        );
-    } catch(error) {
-        res.render(
-            "error.ejs",
-            { error: error.message }
-        );
-    }
-});
-
-app.get("/watch/:movieId", async(req, res) => {
-    let movieId = req.params.movieId;
-
-    if(!movieId) {
-        return res.status(400).render(
-            "error.ejs",
-            { error: "Nome do filme não informado." }
-        );
-    }
-
-    try {
-        const response = await axios.get(
-            `${API_URL}/movie/${movieId}`,
-            options
-        );
-
-        const movieInfo = response.data;
-
-        console.log(movieInfo);
-
-        res.locals.movieInfo = movieInfo;
-
-        res.render(
-            "player.ejs"
-        );
-    } catch(error) {
-        res.render(
-            "error.ejs",
-            { error: error.message }
-        );
-    }
-});
-
-app.get("/popular", async(req, res) => {
-    try {
-        const response = await axios.get(
-            `${API_URL}/movie/popular`,
-            options
-        );
-    
-        const popular = response.data;
-        
-        console.log(popular);
-
-        res.locals.popular = popular;
-
-        res.render(
-            "popular.ejs"
-        );
-    } catch(error) {
-        res.render(
-            "error.ejs",
-            { error: error.message }
-        );
-    }
-
-
-});
-
-// API REST
+app.use("/api/auth", authRouter);
 app.use("/api/filmes", filmesRouter);
 app.use("/api/generos", generosRouter);
 
@@ -148,10 +51,13 @@ app.use("/api", (req, res) => {
     res.status(404).json({ erro: "Rota não encontrada." });
 });
 
-// Erros da API (ex: JSON malformado no corpo da requisição)
+// Erros da API (ex: JSON malformado no corpo da requisição, falhas do banco)
 app.use("/api", (err, req, res, next) => {
     if (err.type === "entity.parse.failed") {
         return res.status(400).json({ erro: "JSON inválido." });
+    }
+    if (err.type === "entity.too.large") {
+        return res.status(413).json({ erro: "Corpo da requisição grande demais." });
     }
     // Erros do PostgreSQL
     if (err.code === "23503") { // chave estrangeira
@@ -160,7 +66,10 @@ app.use("/api", (err, req, res, next) => {
     if (err.code === "23505") { // valor duplicado (UNIQUE)
         return res.status(409).json({ erro: "Registro já existe." });
     }
-    if (err.code === "ECONNREFUSED" || err.code === "28P01" || err.code === "3D000") {
+    if (err.code === "22001" || err.code === "23514" || err.code === "23502") { // texto longo / CHECK / NOT NULL
+        return res.status(400).json({ erro: "Dados inválidos." });
+    }
+    if (isErroDeConexao(err)) {
         console.error("Falha de conexão com o banco:", err.message);
         return res.status(503).json({ erro: "Banco de dados indisponível." });
     }
@@ -169,6 +78,37 @@ app.use("/api", (err, req, res, next) => {
     res.status(500).json({ erro: "Erro interno do servidor." });
 });
 
-app.listen(3000, () => {
-    console.log(`Servidor rodando na porta ${port}`);
+// Páginas EJS (vitrine), alimentadas pelo banco
+app.use(paginasRouter);
+
+// Frontend React (Etapa 08): build do Vite servido em /app
+app.use("/app", express.static(FRONTEND_DIST));
+app.get("/app/*splat", (req, res) => {
+    res.sendFile(path.join(FRONTEND_DIST, "index.html"), (err) => {
+        if (err) {
+            res.status(404).render("error.ejs", {
+                error: "Frontend não compilado. Rode: npm run build (na raiz do projeto)."
+            });
+        }
+    });
+});
+
+// Erros das páginas EJS (ex.: banco fora do ar)
+app.use((err, req, res, next) => {
+    console.error(err);
+    const indisponivel = isErroDeConexao(err);
+    res.status(indisponivel ? 503 : 500).render("error.ejs", {
+        error: indisponivel ? "Banco de dados indisponível. Verifique se o PostgreSQL está rodando." : "Erro interno do servidor."
+    });
+});
+
+// Erros de conexão com o PostgreSQL (servidor fora, senha errada, banco inexistente...)
+function isErroDeConexao(err) {
+    return ["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT", "ECONNRESET", "28P01", "28000", "3D000", "57P01", "53300"].includes(err.code)
+        || /Connection terminated|timeout expired/i.test(err.message ?? "")
+        || err.errors?.some?.((e) => e.code === "ECONNREFUSED"); // AggregateError (localhost IPv4+IPv6)
+}
+
+app.listen(port, () => {
+    console.log(`Servidor rodando em http://localhost:${port}`);
 });

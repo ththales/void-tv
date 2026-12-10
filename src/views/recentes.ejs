@@ -1,0 +1,17 @@
+<%- include("partials/header.ejs") %>
+
+<main class="container">
+    <h1>Mais Recentes</h1>
+    <p class="text-body-secondary">Filmes do catálogo ordenados pelo ano de lançamento.</p>
+    <% if (filmes.length > 0) { %>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4 home-container">
+            <% filmes.forEach(filme => { %>
+                <%- include("partials/filmeCard.ejs", { filme }) %>
+            <% }); %>
+        </div>
+    <% } else { %>
+        <p>Nenhum filme encontrado.</p>
+    <% } %>
+</main>
+
+<%- include("partials/footer.ejs") %>

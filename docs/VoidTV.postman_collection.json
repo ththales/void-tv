@@ -1,164 +1,797 @@
 {
   "info": {
     "name": "VoidTV - API Filmes",
+    "description": "Coleção da API própria do VoidTV. Antes: npm run db:setup && npm run dev:api. Faça 'Login' (ou 'Registrar'): o token é salvo na variável {{token}} e enviado automaticamente (Bearer) nas requisições de escrita. Leitura (GET) é pública. Códigos: 200, 201, 204, 400, 401 (sem login/token inválido), 404, 409 (e-mail repetido), 503.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "base_url",
       "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "Listar filmes",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/filmes",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "api",
-            "filmes"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Consultar filme",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/filmes/1",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "api",
-            "filmes",
-            "1"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Criar filme",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+      "name": "Sistema",
+      "item": [
+        {
+          "name": "Health check (200 / 503)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           }
-        ],
-        "url": {
-          "raw": "{{base_url}}/api/filmes",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "api",
-            "filmes"
+        }
+      ]
+    },
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "Registrar (cria conta e loga)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/registrar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registrar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Souza\",\n  \"email\": \"ana@teste.com\",\n  \"senha\": \"segredo1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorna 201 com { usuario, token }. E-mail repetido → 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.token) { pm.collectionVariables.set('token', r.token); }"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Scream\",\n  \"ano\": 1996,\n  \"duracao\": 111,\n  \"genero_id\": 4\n}"
-        }
-      }
-    },
-    {
-      "name": "Criar filme (dados inválidos)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+        {
+          "name": "Registrar inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/registrar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registrar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"\",\n  \"email\": \"x\",\n  \"senha\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
           }
-        ],
-        "url": {
-          "raw": "{{base_url}}/api/filmes",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "api",
-            "filmes"
+        },
+        {
+          "name": "Login (salva o token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana@teste.com\",\n  \"senha\": \"segredo1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorna 200 com { usuario, token }. Senha/e-mail errados → 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.token) { pm.collectionVariables.set('token', r.token); }"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"titulo\": \"\",\n  \"ano\": \"abc\"\n}"
-        }
-      }
-    },
-    {
-      "name": "Alterar filme",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+        {
+          "name": "Login com senha errada (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana@teste.com\",\n  \"senha\": \"errada123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
           }
-        ],
-        "url": {
-          "raw": "{{base_url}}/api/filmes/1",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "api",
-            "filmes",
-            "1"
-          ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Kill Bill: Vol. 1\",\n  \"ano\": 2003,\n  \"duracao\": 111,\n  \"genero_id\": 1\n}"
+        {
+          "name": "Usuário logado (me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
         }
-      }
+      ]
     },
     {
-      "name": "Excluir filme",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/filmes/1",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "api",
-            "filmes",
-            "1"
-          ]
+      "name": "Gêneros",
+      "item": [
+        {
+          "name": "Listar gêneros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/generos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "generos"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Criar gênero (exige login)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/generos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "generos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Documentário\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar gênero (inválido → 400) (exige login)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/generos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "generos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
-      }
+      ]
     },
     {
-      "name": "Filme inexistente (404)",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/filmes/99",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "api",
-            "filmes",
-            "99"
-          ]
+      "name": "Filmes — consulta",
+      "item": [
+        {
+          "name": "Listar filmes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filmes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Buscar por título",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filmes?busca=kill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes"
+              ],
+              "query": [
+                {
+                  "key": "busca",
+                  "value": "kill"
+                }
+              ]
+            },
+            "description": "Título contém o texto, sem diferenciar maiúsculas/minúsculas.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Filtrar por gênero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filmes?genero_id=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes"
+              ],
+              "query": [
+                {
+                  "key": "genero_id",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Filtrar + buscar + ordenar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filmes?busca=o&genero_id=10&ordem=titulo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes"
+              ],
+              "query": [
+                {
+                  "key": "busca",
+                  "value": "o"
+                },
+                {
+                  "key": "genero_id",
+                  "value": "10"
+                },
+                {
+                  "key": "ordem",
+                  "value": "titulo"
+                }
+              ]
+            },
+            "description": "ordem: id (padrão), recentes, titulo, ano, duracao.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Parâmetro inválido (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filmes?ordem=nada",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes"
+              ],
+              "query": [
+                {
+                  "key": "ordem",
+                  "value": "nada"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Consultar filme",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filmes/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Filme inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filmes/99999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes",
+                "99999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "ID inválido (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filmes/abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes",
+                "abc"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
         }
-      }
+      ]
+    },
+    {
+      "name": "Filmes — cadastro, edição e exclusão (exigem login)",
+      "item": [
+        {
+          "name": "Criar filme (completo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/filmes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Parasita\",\n  \"ano\": 2019,\n  \"duracao\": 132,\n  \"genero_id\": 10,\n  \"diretor\": \"Bong Joon-ho\",\n  \"classificacao\": \"16\",\n  \"sinopse\": \"Uma família pobre se infiltra na rotina de uma família rica.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Obrigatórios: titulo, ano, duracao, genero_id. Opcionais: diretor, classificacao (L,10,12,14,16,18), imagem_url (/caminho ou http(s)://) e sinopse."
+          }
+        },
+        {
+          "name": "Criar filme (somente obrigatórios)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/filmes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Scream\",\n  \"ano\": 1996,\n  \"duracao\": 111,\n  \"genero_id\": 11\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar filme (dados inválidos → 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/filmes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"\",\n  \"ano\": \"abc\",\n  \"classificacao\": \"99\",\n  \"imagem_url\": \"x.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar filme (genero_id inexistente → 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/filmes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"X\",\n  \"ano\": 2000,\n  \"duracao\": 90,\n  \"genero_id\": 99999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Alterar filme",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/filmes/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Kill Bill: Vol. 1\",\n  \"ano\": 2003,\n  \"duracao\": 111,\n  \"genero_id\": 1,\n  \"diretor\": \"Quentin Tarantino\",\n  \"classificacao\": \"18\",\n  \"imagem_url\": \"/img/filmes/kill-bill.jpg\",\n  \"sinopse\": \"Uma ex-assassina busca vingança.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Substitui todos os campos editáveis (campos opcionais omitidos viram NULL)."
+          }
+        },
+        {
+          "name": "Alterar filme inexistente (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/filmes/99999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes",
+                "99999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"X\",\n  \"ano\": 2000,\n  \"duracao\": 90,\n  \"genero_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir filme (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filmes/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Excluir filme inexistente (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filmes/99999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes",
+                "99999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar filme sem login (401)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/filmes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filmes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"X\",\n  \"ano\": 2000,\n  \"duracao\": 90,\n  \"genero_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }
